@@ -141,14 +141,13 @@ export default function LandingPage() {
             AIはその哲学の実行エンジンとして機能する。
             だから「AIに従った」ではなく、「自分の哲学に従った」と感じられる。
           </p>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"1px",
-            background:"var(--dim)", border:"1px solid var(--dim)", marginTop:"80px" }}>
+          <div className="solution-pillars" style={{ marginTop:"80px" }}>
             {[
               { num:"I", title:"価値観の言語化", desc:"何を大切に生きるか。何を絶対に譲れないか。AIが問いかけ、あなたの哲学を構造化する。", d:"" },
               { num:"II", title:"哲学ベースの判断", desc:"AIはあなたの軸に基づいて提案する。なぜその判断をするかを、あなたの言葉で説明する。", d:"reveal-delay-1" },
               { num:"III", title:"納得の記録と進化", desc:"意思決定を記録し、あなたの哲学はより精緻になる。AIとともに、あなた自身も成長する。", d:"reveal-delay-2" },
             ].map((p) => (
-              <div key={p.num} className={`reveal ${p.d}`} style={{ background:"var(--off-black)", padding:"56px 40px",
+              <div key={p.num} className={`reveal ${p.d} pillar-card`} style={{ background:"var(--off-black)", padding:"56px 40px",
                 textAlign:"left", transition:"background 0.4s", position:"relative", overflow:"hidden" }}
                 onMouseEnter={e => (e.currentTarget.style.background="rgba(200,169,110,0.03)")}
                 onMouseLeave={e => (e.currentTarget.style.background="var(--off-black)")}>
@@ -180,15 +179,14 @@ export default function LandingPage() {
             登録から最初の哲学設計まで、約15分。
           </p>
         </div>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"80px", position:"relative" }}>
-          <div style={{ position:"absolute", top:"28px", left:0, right:0, height:"1px",
-            background:"linear-gradient(to right,transparent,var(--dim),var(--dim),transparent)" }} />
+        <div className="steps-grid">
+          <div className="steps-connector" />
           {[
             { title:"哲学診断", desc:"10の問いに答えるだけで、あなたの価値観・優先順位・判断スタイルが可視化される。", tag:"約5分", d:"" },
             { title:"軸の設計", desc:"AIと対話しながら、あなただけの判断フレームワーク「マイ哲学」を構築する。", tag:"約10分", d:"reveal-delay-1" },
             { title:"AIとの協働", desc:"日常の意思決定を相談すると、AIはあなたの哲学に基づいて答える。その根拠も必ず示す。", tag:"毎日使える", d:"reveal-delay-2" },
           ].map((s) => (
-            <div key={s.title} className={`reveal ${s.d}`} style={{ position:"relative" }}>
+            <div key={s.title} className={`reveal ${s.d} step-card`} style={{ position:"relative" }}>
               <div style={{ width:"56px", height:"56px", border:"1px solid var(--gold-dim)", borderRadius:"50%",
                 display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"40px",
                 background:"var(--black)", position:"relative", zIndex:1 }}>
@@ -250,6 +248,29 @@ export default function LandingPage() {
         @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
         @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
         @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+        /* Solution pillars — desktop grid */
+        .solution-pillars {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1px;
+          background: var(--dim);
+          border: 1px solid var(--dim);
+        }
+        /* Steps — desktop grid */
+        .steps-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 80px;
+          position: relative;
+        }
+        .steps-connector {
+          position: absolute;
+          top: 28px; left: 0; right: 0;
+          height: 1px;
+          background: linear-gradient(to right, transparent, var(--dim), var(--dim), transparent);
+        }
+
         @media(max-width:768px){
           #hero{padding:120px 24px 80px!important}
           #problem{padding:80px 24px!important;grid-template-columns:1fr!important;gap:60px!important}
@@ -257,6 +278,59 @@ export default function LandingPage() {
           #how{padding:80px 24px!important}
           #cta{padding:80px 24px!important}
           footer{padding:32px 24px!important;flex-direction:column!important;gap:16px!important}
+
+          /* Solution pillars — horizontal scroll */
+          .solution-pillars {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            background: none;
+            border: none;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin: 0 -24px;
+            padding-left: 24px;
+            padding-right: 24px;
+          }
+          .solution-pillars::-webkit-scrollbar { display: none; }
+          .pillar-card {
+            min-width: 78vw !important;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            border: 1px solid var(--dim) !important;
+            padding: 36px 28px !important;
+          }
+
+          /* Steps — horizontal scroll */
+          .steps-grid {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin: 0 -24px;
+            padding-left: 24px;
+            padding-right: 24px;
+          }
+          .steps-grid::-webkit-scrollbar { display: none; }
+          .steps-connector { display: none; }
+          .step-card {
+            min-width: 78vw !important;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            border: 1px solid var(--dim);
+            padding: 28px 24px;
+          }
+
+          /* Scroll hint indicator */
+          .solution-pillars::after,
+          .steps-grid::after {
+            content: '';
+            min-width: 24px;
+            flex-shrink: 0;
+          }
         }
       `}</style>
     </>

@@ -106,11 +106,24 @@ export default function PhilosophyPage() {
       <style>{`
         .philosophy-page { padding: 48px 56px; max-width: 960px; }
         .philosophy-charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-        .philosophy-cards-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--dim); }
+        .philosophy-cards-grid {
+          display: grid; grid-template-columns: repeat(3,1fr);
+          gap: 1px; background: var(--dim);
+        }
         @media (max-width: 768px) {
           .philosophy-page { padding: 24px 20px; }
           .philosophy-charts-grid { grid-template-columns: 1fr; gap: 16px; }
-          .philosophy-cards-grid { grid-template-columns: 1fr; }
+          .philosophy-cards-grid {
+            display: flex; overflow-x: auto;
+            scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+            background: none; gap: 12px; padding-bottom: 16px;
+            margin: 0 -20px; padding-left: 20px; padding-right: 20px;
+          }
+          .philosophy-cards-grid::-webkit-scrollbar { display: none; }
+          .philosophy-cards-grid > div {
+            min-width: 78vw !important; flex-shrink: 0;
+            scroll-snap-align: start; border: 1px solid var(--dim) !important;
+          }
         }
       `}</style>
     </div>

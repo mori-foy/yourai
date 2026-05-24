@@ -222,13 +222,13 @@ export default function Onboarding() {
                   exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.3 }}
                   className="value-cards-grid" style={{ alignItems: "center" }}>
                   <button onClick={() => selectValue(VALUE_QUESTIONS[valueStep].left)}
-                    style={{ padding: "48px 32px", background: "var(--off-black)",
+                    style={{ padding: "24px 20px", background: "var(--off-black)",
                       border: "1px solid var(--dim)", cursor: "none", textAlign: "center",
                       transition: "all 0.3s", display: "flex", flexDirection: "column",
                       alignItems: "center", gap: "12px" }}
                     onMouseEnter={e => { e.currentTarget.style.borderColor="var(--gold-dim)"; e.currentTarget.style.background="rgba(200,169,110,0.05)"; }}
                     onMouseLeave={e => { e.currentTarget.style.borderColor="var(--dim)"; e.currentTarget.style.background="var(--off-black)"; }}>
-                    <span style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "40px",
+                    <span style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "28px",
                       fontWeight: 300, color: "var(--cream)" }}>
                       {VALUE_QUESTIONS[valueStep].left}
                     </span>
@@ -242,13 +242,13 @@ export default function Onboarding() {
                     color: "var(--dim)", textAlign: "center" }}>vs</div>
 
                   <button onClick={() => selectValue(VALUE_QUESTIONS[valueStep].right)}
-                    style={{ padding: "48px 32px", background: "var(--off-black)",
+                    style={{ padding: "24px 20px", background: "var(--off-black)",
                       border: "1px solid var(--dim)", cursor: "none", textAlign: "center",
                       transition: "all 0.3s", display: "flex", flexDirection: "column",
                       alignItems: "center", gap: "12px" }}
                     onMouseEnter={e => { e.currentTarget.style.borderColor="var(--gold-dim)"; e.currentTarget.style.background="rgba(200,169,110,0.05)"; }}
                     onMouseLeave={e => { e.currentTarget.style.borderColor="var(--dim)"; e.currentTarget.style.background="var(--off-black)"; }}>
-                    <span style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "40px",
+                    <span style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "28px",
                       fontWeight: 300, color: "var(--cream)" }}>
                       {VALUE_QUESTIONS[valueStep].right}
                     </span>

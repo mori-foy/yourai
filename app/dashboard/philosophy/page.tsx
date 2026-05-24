@@ -6,21 +6,9 @@ import dynamic from "next/dynamic";
 const PhilosophyChart = dynamic(() => import("@/components/ui/PhilosophyChart"), { ssr: false });
 
 const PHILOSOPHY_CARDS = [
-  {
-    title: "譲れないこと",
-    content: "自分の判断基準を他者に委ねないこと。どんな状況でも、最終的な意思決定は自分の価値観に基づいて行う。",
-    icon: "◈",
-  },
-  {
-    title: "判断スタイル",
-    content: "感情と論理のバランスを意識しながら、「10年後の自分が後悔しないか」を基準に決断する。",
-    icon: "◎",
-  },
-  {
-    title: "重視する軸",
-    content: "論理 > 直感、将来 > 今、自己満足 > 評価。この順序で優先度を設定しながら行動する。",
-    icon: "◇",
-  },
+  { title: "譲れないこと", content: "自分の判断基準を他者に委ねないこと。どんな状況でも、最終的な意思決定は自分の価値観に基づいて行う。", icon: "◈" },
+  { title: "判断スタイル", content: "感情と論理のバランスを意識しながら、「10年後の自分が後悔しないか」を基準に決断する。", icon: "◎" },
+  { title: "重視する軸", content: "論理 > 直感、将来 > 今、自己満足 > 評価。この順序で優先度を設定しながら行動する。", icon: "◇" },
 ];
 
 const VALUE_AXES = [
@@ -41,36 +29,33 @@ export default function PhilosophyPage() {
   });
 
   return (
-    <div style={{ padding: "48px 56px", maxWidth: "960px" }}>
-      <motion.div {...fadeUp(0)} style={{ marginBottom: "48px" }}>
+    <div className="philosophy-page">
+      <motion.div {...fadeUp(0)} style={{ marginBottom: "40px" }}>
         <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
           letterSpacing: "0.3em", color: "var(--gold)", textTransform: "uppercase", marginBottom: "12px" }}>
           My Philosophy
         </p>
-        <h1 style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "clamp(36px,4vw,56px)",
+        <h1 style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "clamp(32px,4vw,56px)",
           fontWeight: 300, color: "var(--cream)", lineHeight: 1.2 }}>
           マイ<em style={{ fontStyle: "italic", color: "var(--gold)" }}>哲学</em>
         </h1>
       </motion.div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "40px", marginBottom: "48px" }}>
-        {/* Radar chart */}
-        <motion.div {...fadeUp(0.1)} style={{ padding: "32px", border: "1px solid var(--dim)",
+      {/* Charts grid */}
+      <div className="philosophy-charts-grid" style={{ marginBottom: "40px" }}>
+        <motion.div {...fadeUp(0.1)} style={{ padding: "28px", border: "1px solid var(--dim)",
           background: "var(--off-black)" }}>
           <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
-            letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase", marginBottom: "24px" }}>
+            letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase", marginBottom: "20px" }}>
             価値観マップ
           </p>
           <PhilosophyChart />
         </motion.div>
 
-        {/* Axis map */}
-        <motion.div {...fadeUp(0.15)} style={{ padding: "32px", border: "1px solid var(--dim)",
-          background: "var(--off-black)", display: "flex", flexDirection: "column", gap: "24px" }}>
+        <motion.div {...fadeUp(0.15)} style={{ padding: "28px", border: "1px solid var(--dim)",
+          background: "var(--off-black)", display: "flex", flexDirection: "column", gap: "20px" }}>
           <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
-            letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase" }}>
-            判断軸
-          </p>
+            letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase" }}>判断軸</p>
           {VALUE_AXES.map((a, i) => (
             <div key={i}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
@@ -82,8 +67,7 @@ export default function PhilosophyPage() {
               <div style={{ height: "4px", background: "var(--dim)", borderRadius: "2px", position: "relative" }}>
                 <div style={{ position: "absolute", left: 0, top: 0, bottom: 0,
                   width: `${a.value * 100}%`, background: "var(--gold)", borderRadius: "2px" }} />
-                <div style={{ position: "absolute", top: "-4px",
-                  left: `calc(${a.value * 100}% - 6px)`,
+                <div style={{ position: "absolute", top: "-4px", left: `calc(${a.value * 100}% - 6px)`,
                   width: "12px", height: "12px", borderRadius: "50%",
                   background: "var(--gold)", border: "2px solid var(--black)" }} />
               </div>
@@ -92,40 +76,43 @@ export default function PhilosophyPage() {
         </motion.div>
       </div>
 
-      {/* Philosophy cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1px",
-        background: "var(--dim)", marginBottom: "40px" }}>
+      {/* Cards */}
+      <div className="philosophy-cards-grid" style={{ marginBottom: "36px" }}>
         {PHILOSOPHY_CARDS.map((card, i) => (
           <motion.div key={card.title} {...fadeUp(0.2 + i * 0.05)}
-            style={{ background: "var(--off-black)", padding: "32px 28px" }}>
+            style={{ background: "var(--off-black)", padding: "28px 24px", border: "1px solid var(--dim)" }}>
             <div style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "32px",
-              color: "rgba(200,169,110,0.3)", marginBottom: "16px" }}>
-              {card.icon}
-            </div>
+              color: "rgba(200,169,110,0.3)", marginBottom: "14px" }}>{card.icon}</div>
             <h3 style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "20px",
-              fontWeight: 400, color: "var(--cream)", marginBottom: "12px" }}>
-              {card.title}
-            </h3>
+              fontWeight: 400, color: "var(--cream)", marginBottom: "10px" }}>{card.title}</h3>
             <p style={{ fontFamily: "var(--font-noto),serif", fontSize: "13px",
-              lineHeight: 1.9, color: "var(--silver)" }}>
-              {card.content}
-            </p>
+              lineHeight: 1.9, color: "var(--silver)" }}>{card.content}</p>
           </motion.div>
         ))}
       </div>
 
-      {/* Update button */}
-      <motion.div {...fadeUp(0.35)} style={{ display: "flex", gap: "16px" }}>
+      <motion.div {...fadeUp(0.35)}>
         <button onClick={() => router.push("/onboarding")}
           style={{ fontFamily: "var(--font-space),monospace", fontSize: "11px",
             letterSpacing: "0.15em", textTransform: "uppercase", background: "transparent",
             color: "var(--gold)", border: "1px solid var(--gold-dim)", padding: "14px 32px",
             cursor: "none", transition: "all 0.3s" }}
-          onMouseEnter={e => { e.currentTarget.style.background="rgba(200,169,110,0.1)"; }}
-          onMouseLeave={e => { e.currentTarget.style.background="transparent"; }}>
+          onMouseEnter={e => { e.currentTarget.style.background = "rgba(200,169,110,0.1)"; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
           哲学を更新する →
         </button>
       </motion.div>
+
+      <style>{`
+        .philosophy-page { padding: 48px 56px; max-width: 960px; }
+        .philosophy-charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        .philosophy-cards-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--dim); }
+        @media (max-width: 768px) {
+          .philosophy-page { padding: 24px 20px; }
+          .philosophy-charts-grid { grid-template-columns: 1fr; gap: 16px; }
+          .philosophy-cards-grid { grid-template-columns: 1fr; }
+        }
+      `}</style>
     </div>
   );
 }

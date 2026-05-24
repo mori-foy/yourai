@@ -99,7 +99,7 @@ export default function Onboarding() {
           fontSize: "20px", fontWeight: 300, letterSpacing: "0.25em", color: "var(--cream)" }}>
           YOUR<span style={{ color: "var(--gold)" }}>AI</span>
         </Link>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div className="onboarding-steps">
           {STEP_LABELS.map((label, i) => (
             <div key={label} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
@@ -220,7 +220,7 @@ export default function Onboarding() {
               <AnimatePresence mode="wait">
                 <motion.div key={valueStep} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.3 }}
-                  style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: "20px", alignItems: "center" }}>
+                  className="value-cards-grid" style={{ alignItems: "center" }}>
                   <button onClick={() => selectValue(VALUE_QUESTIONS[valueStep].left)}
                     style={{ padding: "48px 32px", background: "var(--off-black)",
                       border: "1px solid var(--dim)", cursor: "none", textAlign: "center",
@@ -370,6 +370,23 @@ export default function Onboarding() {
           )}
         </AnimatePresence>
       </div>
+
+      <style>{`
+        .onboarding-steps { display: flex; gap: 8px; align-items: center; }
+        .value-cards-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; }
+        @media (max-width: 640px) {
+          .onboarding-steps { display: none; }
+          .value-cards-grid {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 12px;
+          }
+          .value-cards-grid > div:nth-child(2) {
+            text-align: center;
+            padding: 4px 0;
+          }
+        }
+      `}</style>
     </div>
   );
 }

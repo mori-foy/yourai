@@ -1,4 +1,5 @@
 "use client";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, MessageSquare, Clock, Compass, X } from "lucide-react";
@@ -17,6 +18,12 @@ type Props = {
 
 export default function DashboardSidebar({ mobileOpen = false, onClose }: Props) {
   const pathname = usePathname();
+  const [name, setName] = useState("田中");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("yourai_name");
+    if (saved) setName(saved);
+  }, []);
 
   return (
     <>
@@ -106,11 +113,11 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Props)
             background: "linear-gradient(135deg,var(--gold-dim),var(--gold))",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontFamily: "var(--font-cormorant),serif", fontSize: "16px", color: "var(--black)" }}>
-            田
+            {name.charAt(0)}
           </div>
           <div>
             <div style={{ fontFamily: "var(--font-noto),serif", fontSize: "13px", color: "var(--cream)" }}>
-              田中さん
+              {name}さん
             </div>
             <div style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
               color: "var(--muted)", letterSpacing: "0.1em", textTransform: "uppercase" }}>

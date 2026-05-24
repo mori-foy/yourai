@@ -1,4 +1,5 @@
 "use client";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { MessageSquare, ChevronRight } from "lucide-react";
@@ -24,6 +25,12 @@ const CATEGORY_COLORS: Record<string, string> = {
 export default function DashboardHome() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "おはよう" : hour < 18 ? "こんにちは" : "こんばんは";
+  const [name, setName] = useState("田中");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("yourai_name");
+    if (saved) setName(saved);
+  }, []);
 
   const fadeUp = (delay = 0) => ({
     initial: { opacity: 0, y: 20 },
@@ -41,7 +48,7 @@ export default function DashboardHome() {
         </p>
         <h1 style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "clamp(32px,4vw,56px)",
           fontWeight: 300, color: "var(--cream)", lineHeight: 1.2 }}>
-          {greeting}、<em style={{ fontStyle: "italic", color: "var(--gold)" }}>田中</em>さん。
+          {greeting}、<em style={{ fontStyle: "italic", color: "var(--gold)" }}>{name}</em>さん。
         </h1>
       </motion.div>
 

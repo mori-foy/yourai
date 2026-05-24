@@ -362,7 +362,7 @@ export default function Onboarding() {
 
               <div style={{ display: "flex", gap: "16px" }}>
                 <button onClick={() => setStep(2)} style={s.btnGhost}>← 編集に戻る</button>
-                <button onClick={() => router.push("/dashboard")} style={s.btn}>
+                <button onClick={() => { localStorage.setItem("yourai_name", data.name); router.push("/dashboard"); }} style={s.btn}>
                   承認してダッシュボードへ →
                 </button>
               </div>

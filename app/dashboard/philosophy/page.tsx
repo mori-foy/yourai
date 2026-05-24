@@ -1,17 +1,9 @@
 "use client";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer } from "recharts";
+import dynamic from "next/dynamic";
 
-const RADAR_DATA = [
-  { axis: "安定", value: 70 },
-  { axis: "論理", value: 80 },
-  { axis: "個人", value: 60 },
-  { axis: "将来", value: 75 },
-  { axis: "自己満足", value: 65 },
-  { axis: "丁寧さ", value: 55 },
-  { axis: "自由", value: 70 },
-];
+const PhilosophyChart = dynamic(() => import("@/components/ui/PhilosophyChart"), { ssr: false });
 
 const PHILOSOPHY_CARDS = [
   {
@@ -69,15 +61,7 @@ export default function PhilosophyPage() {
             letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase", marginBottom: "24px" }}>
             価値観マップ
           </p>
-          <ResponsiveContainer width="100%" height={280}>
-            <RadarChart data={RADAR_DATA}>
-              <PolarGrid stroke="var(--dim)" />
-              <PolarAngleAxis dataKey="axis" tick={{ fill: "var(--muted)", fontSize: 11,
-                fontFamily: "var(--font-space)", letterSpacing: "0.1em" }} />
-              <Radar dataKey="value" stroke="var(--gold)" fill="rgba(200,169,110,0.15)"
-                strokeWidth={1.5} dot={{ fill: "var(--gold)", r: 3 }} />
-            </RadarChart>
-          </ResponsiveContainer>
+          <PhilosophyChart />
         </motion.div>
 
         {/* Axis map */}

@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YOUR AI
 
-## Getting Started
+> AIに**従う**のではなく、AIを**使いこなす**。
 
-First, run the development server:
+あなたの価値観・信念・人生の軸を言語化し、それを基盤としてAIが動く。  
+「AIの判断」ではなく、「あなたの哲学の実行」として。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 概要
+
+**YOUR AI** は、自分の価値観をベースにAIと協働するための哲学設計ツールです。
+
+まず10の問いに答えて自分の価値観を可視化し、AIと対話しながら「マイ哲学」を構築します。  
+その後の意思決定相談では、AIはあなたの哲学に基づいて答え、その根拠も必ず示します。
+
+## 機能
+
+| 機能 | 説明 |
+|------|------|
+| 哲学診断（オンボーディング） | 10の価値観スライダーで自分の軸を可視化（約5分） |
+| 軸の設計 | AIと対話しながら「マイ哲学」を構築（約10分） |
+| AIコンサルト | 日常の意思決定をマイ哲学に基づいてAIに相談 |
+| 履歴・振り返り | 過去の意思決定を記録し哲学を精緻化 |
+
+## 画面構成
+
+```
+/               ランディングページ
+/onboarding     価値観診断・哲学設計
+/dashboard      ダッシュボード
+  /consult      AIコンサルト
+  /history      意思決定の履歴
+  /philosophy   マイ哲学の確認・編集
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 技術スタック
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Next.js 16** / **React 19** / **TypeScript**
+- **Tailwind CSS v4**
+- **Framer Motion** — アニメーション
+- **Recharts** — データ可視化
+- **Vercel** — デプロイ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 開発環境のセットアップ
 
-## Learn More
+```bash
+git clone https://github.com/mori-foy/yourai.git
+cd yourai
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`http://localhost:3000` をブラウザで開いてください。

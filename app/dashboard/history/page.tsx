@@ -1,47 +1,33 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import {
+  CATEGORIES, CATEGORY_COLORS, SEED_HISTORY,
+  loadConsultations, type Consultation,
+} from "@/lib/yourai";
 
-const HISTORY = [
-  { id: 1, date: "2026/05/24", category: "キャリア", title: "転職のタイミングについて", satisfied: true,
-    question: "現在の会社に3年いますが、成長が止まった気がします。転職すべきか、もう少し残るべきか迷っています。",
-    answer: "キャリアの意思決定は、長期的な方向性と短期的な実利のバランスが重要です。3年という経験を持つあなたなら、次のステージへの準備が整っている可能性が高いです。",
-    philosophy: "あなたは「後悔のない選択を積み重ねること」を大切にしています。10年後の自分が今日の決断を誇れるかどうかが核心的な基準になるはずです。", followed: true },
-  { id: 2, date: "2026/05/22", category: "人間関係", title: "上司との距離感の取り方", satisfied: true,
-    question: "直属の上司とウマが合わず、ストレスが溜まっています。どう対処すればいいか分からない状態です。",
-    answer: "人間関係の問題は、相手を変えようとすることより、自分がどうあるべきかに集中する方が解決に近づきます。",
-    philosophy: "あなたは論理と感情のバランスを大切にします。感情的な反応を一度置いて、客観的な視点で状況を見ることがあなたの判断スタイルに合っています。", followed: true },
-  { id: 3, date: "2026/05/20", category: "お金", title: "副業を始めるべきかどうか", satisfied: false,
-    question: "会社員をしながら副業を始めることを考えています。リスクと機会のバランスをどう考えるべきですか？",
-    answer: "お金の判断は感情に左右されがちですが、リスクを具体的な数字で捉えることが重要です。",
-    philosophy: "あなたは安定と挑戦のバランスを重んじる方です。リスクを数値化し、許容できる範囲内での挑戦を選ぶことが、あなたの哲学と整合しています。", followed: false },
-  { id: 4, date: "2026/05/17", category: "ライフスタイル", title: "朝型生活への移行について", satisfied: true,
-    question: "朝5時起きの習慣をつけたいと思っています。3ヶ月試しましたが続きません。どうすればいいでしょうか？",
-    answer: "習慣形成には「意志力」より「環境設計」が効果的です。就寝時間を固定し、起床時のご褒美を設定する小さな変化から始めることをお勧めします。",
-    philosophy: "あなたは「継続」よりも「変化」を選ぶ傾向がありますが、習慣は継続によって生まれます。小さな成功体験を積み重ねるアプローチが合っています。", followed: true },
-  { id: 5, date: "2026/05/14", category: "キャリア", title: "スキルアップの優先順位", satisfied: true,
-    question: "プログラミングとビジネス思考、どちらを優先して学ぶべきでしょうか。時間が限られています。",
-    answer: "どちらを学ぶかよりも、「何のために学ぶか」を明確にすることが先決です。目指すキャリアの方向性によって、優先すべきスキルは変わります。",
-    philosophy: "あなたは「将来」への意識が高い方です。3〜5年後のビジョンから逆算して、今何を学ぶべきかを決めることがあなたの判断スタイルと一致しています。", followed: true },
-];
-
-const CATEGORIES = ["すべて", "キャリア", "人間関係", "お金", "健康", "ライフスタイル", "その他"];
-const CATEGORY_COLORS: Record<string, string> = {
-  キャリア: "#4a7c59", 人間関係: "#5a4a7c", お金: "#7c6a4a",
-  健康: "#4a6a7c", ライフスタイル: "#6a7c4a", その他: "#5a5a5a",
-};
-type Filter = "all" | "followed" | "not-followed";
+const FILTER_TABS = ["すべて", ...CATEGORIES];
+type Verdict = "all" | "satisfied" | "reconsider";
 
 export default function HistoryPage() {
+  const [history, setHistory] = useState<Consultation[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [activeCategory, setActiveCategory] = useState("すべて");
-  const [activeFilter, setActiveFilter] = useState<Filter>("all");
+  const [activeVerdict, setActiveVerdict] = useState<Verdict>("all");
   const [openId, setOpenId] = useState<number | null>(null);
 
-  const filtered = HISTORY.filter(h => {
+  useEffect(() => {
+    // 実際の相談を先頭に、デモ用シードを後ろに並べる
+    setHistory([...loadConsultations(), ...SEED_HISTORY]);
+    setLoaded(true);
+  }, []);
+
+  const filtered = history.filter(h => {
     const catOk = activeCategory === "すべて" || h.category === activeCategory;
-    const filterOk = activeFilter === "all" || (activeFilter === "followed" ? h.followed : !h.followed);
-    return catOk && filterOk;
+    const verdictOk = activeVerdict === "all" || (activeVerdict === "satisfied" ? h.satisfied : !h.satisfied);
+    return catOk && verdictOk;
   });
 
   const fadeUp = (delay = 0) => ({
@@ -55,7 +41,7 @@ export default function HistoryPage() {
       <motion.div {...fadeUp(0)} style={{ marginBottom: "36px" }}>
         <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
           letterSpacing: "0.3em", color: "var(--gold)", textTransform: "uppercase", marginBottom: "12px" }}>
-          Consultation History
+          振り返り
         </p>
         <h1 style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "clamp(32px,4vw,56px)",
           fontWeight: 300, color: "var(--cream)", lineHeight: 1.2 }}>
@@ -66,11 +52,11 @@ export default function HistoryPage() {
       {/* Filters */}
       <motion.div {...fadeUp(0.1)} style={{ marginBottom: "28px", display: "flex", flexDirection: "column", gap: "12px" }}>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-          {CATEGORIES.map(c => (
+          {FILTER_TABS.map(c => (
             <button key={c} onClick={() => setActiveCategory(c)}
               style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
                 letterSpacing: "0.1em", textTransform: "uppercase", padding: "5px 12px",
-                cursor: "none", transition: "all 0.2s",
+                cursor: "pointer", transition: "all 0.2s",
                 background: activeCategory === c ? "var(--gold)" : "transparent",
                 color: activeCategory === c ? "var(--black)" : "var(--muted)",
                 border: activeCategory === c ? "1px solid var(--gold)" : "1px solid var(--dim)" }}>
@@ -80,15 +66,15 @@ export default function HistoryPage() {
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
-            letterSpacing: "0.15em", color: "var(--muted)", textTransform: "uppercase" }}>フィルター:</span>
-          {([["all", "すべて"], ["followed", "AIに従った"], ["not-followed", "従わなかった"]] as [Filter, string][]).map(([v, label]) => (
-            <button key={v} onClick={() => setActiveFilter(v)}
+            letterSpacing: "0.15em", color: "var(--muted)", textTransform: "uppercase" }}>絞り込み:</span>
+          {([["all", "すべて"], ["satisfied", "納得した"], ["reconsider", "再検討中"]] as [Verdict, string][]).map(([v, label]) => (
+            <button key={v} onClick={() => setActiveVerdict(v)}
               style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
                 letterSpacing: "0.1em", textTransform: "uppercase", padding: "5px 12px",
-                cursor: "none", transition: "all 0.2s",
-                background: activeFilter === v ? "rgba(200,169,110,0.15)" : "transparent",
-                color: activeFilter === v ? "var(--gold)" : "var(--muted)",
-                border: activeFilter === v ? "1px solid var(--gold-dim)" : "1px solid var(--dim)" }}>
+                cursor: "pointer", transition: "all 0.2s",
+                background: activeVerdict === v ? "rgba(200,169,110,0.15)" : "transparent",
+                color: activeVerdict === v ? "var(--gold)" : "var(--muted)",
+                border: activeVerdict === v ? "1px solid var(--gold-dim)" : "1px solid var(--dim)" }}>
               {label}
             </button>
           ))}
@@ -99,14 +85,13 @@ export default function HistoryPage() {
       <motion.div {...fadeUp(0.15)} style={{ marginBottom: "28px" }}>
         <div className="history-stats">
           {[
-            { label: "総相談数", value: HISTORY.length },
-            { label: "納得した", value: HISTORY.filter(h => h.satisfied).length },
-            { label: "AIに従った", value: HISTORY.filter(h => h.followed).length },
-            { label: "従わなかった", value: HISTORY.filter(h => !h.followed).length },
+            { label: "総相談数", value: history.length },
+            { label: "納得した", value: history.filter(h => h.satisfied).length },
+            { label: "再検討中", value: history.filter(h => !h.satisfied).length },
           ].map(stat => (
             <div key={stat.label} style={{ background: "var(--off-black)", padding: "18px 20px" }}>
-              <div style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "36px",
-                fontWeight: 300, color: "var(--cream)", lineHeight: 1 }}>{stat.value}</div>
+              <div style={{ fontFamily: "var(--font-space),monospace", fontSize: "32px",
+                fontWeight: 400, color: "var(--cream)", lineHeight: 1 }}>{stat.value}</div>
               <div style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
                 letterSpacing: "0.15em", color: "var(--muted)", textTransform: "uppercase", marginTop: "6px" }}>
                 {stat.label}
@@ -119,10 +104,11 @@ export default function HistoryPage() {
       {/* List */}
       <div style={{ display: "flex", flexDirection: "column", gap: "1px", background: "var(--dim)" }}>
         {filtered.map((item, i) => (
-          <motion.div key={item.id} {...fadeUp(0.2 + i * 0.03)}>
+          <motion.div key={item.id} {...fadeUp(0.2 + Math.min(i, 8) * 0.03)}>
             <div style={{ background: "var(--off-black)" }}>
               <button onClick={() => setOpenId(openId === item.id ? null : item.id)}
-                style={{ width: "100%", background: "none", border: "none", cursor: "none",
+                aria-expanded={openId === item.id}
+                style={{ width: "100%", background: "none", border: "none", cursor: "pointer",
                   padding: "16px 20px", display: "flex", alignItems: "center", gap: "12px",
                   textAlign: "left", transition: "background 0.2s" }}
                 onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.02)")}
@@ -143,12 +129,6 @@ export default function HistoryPage() {
                     border: `1px solid ${item.satisfied ? "var(--gold-dim)" : "var(--dim)"}`,
                     padding: "3px 10px", whiteSpace: "nowrap" }}>
                     {item.satisfied ? "納得" : "再検討"}
-                  </span>
-                  <span style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
-                    letterSpacing: "0.1em", textTransform: "uppercase",
-                    color: item.followed ? "var(--light)" : "var(--muted)",
-                    border: "1px solid var(--dim)", padding: "3px 10px", whiteSpace: "nowrap" }}>
-                    {item.followed ? "従った" : "従わず"}
                   </span>
                   {openId === item.id ? <ChevronUp size={14} color="var(--muted)" /> : <ChevronDown size={14} color="var(--muted)" />}
                 </div>
@@ -175,14 +155,16 @@ export default function HistoryPage() {
                           <p style={{ fontFamily: "var(--font-noto),serif", fontSize: "14px",
                             lineHeight: 1.9, color: "var(--silver)" }}>{item.answer}</p>
                         </div>
-                        <div style={{ borderLeft: "2px solid var(--gold)", padding: "12px 16px",
-                          background: "rgba(200,169,110,0.04)" }}>
-                          <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
-                            letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase",
-                            marginBottom: "8px" }}>あなたの哲学に基づくと:</p>
-                          <p style={{ fontFamily: "var(--font-noto),serif", fontSize: "14px",
-                            lineHeight: 1.9, color: "var(--silver)" }}>{item.philosophy}</p>
-                        </div>
+                        {item.philosophy && (
+                          <div style={{ borderLeft: "2px solid var(--gold)", padding: "12px 16px",
+                            background: "rgba(200,169,110,0.04)" }}>
+                            <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
+                              letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase",
+                              marginBottom: "8px" }}>あなたの哲学に基づくと:</p>
+                            <p style={{ fontFamily: "var(--font-noto),serif", fontSize: "14px",
+                              lineHeight: 1.9, color: "var(--silver)" }}>{item.philosophy}</p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </motion.div>
@@ -193,22 +175,27 @@ export default function HistoryPage() {
         ))}
       </div>
 
-      {filtered.length === 0 && (
+      {loaded && filtered.length === 0 && (
         <div style={{ textAlign: "center", padding: "60px 0" }}>
-          <p style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "22px", color: "var(--muted)" }}>
+          <p style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "22px", color: "var(--muted)",
+            marginBottom: "20px" }}>
             該当する記録がありません。
           </p>
+          <Link href="/dashboard/consult" style={{ fontFamily: "var(--font-space),monospace",
+            fontSize: "10px", letterSpacing: "0.15em", color: "var(--gold)", textTransform: "uppercase",
+            textDecoration: "none", border: "1px solid var(--gold-dim)", padding: "10px 24px" }}>
+            AIに相談する →
+          </Link>
         </div>
       )}
 
       <style>{`
-        .history-page { padding: 48px 56px; max-width: 900px; }
-        .history-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--dim); }
+        .history-page { padding: 48px 56px; max-width: 900px; margin: 0 auto; }
+        .history-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--dim); }
         .history-badges { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
         @media (max-width: 768px) {
           .history-page { padding: 24px 20px; }
-          .history-stats { grid-template-columns: repeat(2,1fr); }
-          .history-badges { display: none; }
+          .history-badges { gap: 6px; }
         }
       `}</style>
     </div>

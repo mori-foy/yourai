@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, MessageSquare, Clock, Compass, X } from "lucide-react";
+import { loadProfile } from "@/lib/yourai";
 
 const navItems = [
   { label: "ホーム", href: "/dashboard", icon: Home },
@@ -18,11 +19,13 @@ type Props = {
 
 export default function DashboardSidebar({ mobileOpen = false, onClose }: Props) {
   const pathname = usePathname();
-  const [name, setName] = useState("田中");
+  const [name, setName] = useState<string | null>(null);
+  const [hasProfile, setHasProfile] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("yourai_name");
-    if (saved) setName(saved);
+    const profile = loadProfile();
+    setHasProfile(!!profile);
+    setName(profile?.name ?? localStorage.getItem("yourai_name"));
   }, []);
 
   return (
@@ -72,8 +75,8 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Props)
             </div>
           </Link>
           {onClose && (
-            <button onClick={onClose} style={{ background: "none", border: "none",
-              cursor: "none", color: "var(--muted)", padding: "4px" }}>
+            <button onClick={onClose} aria-label="メニューを閉じる" style={{ background: "none", border: "none",
+              cursor: "pointer", color: "var(--muted)", padding: "4px" }}>
               <X size={16} />
             </button>
           )}
@@ -108,22 +111,32 @@ export default function DashboardSidebar({ mobileOpen = false, onClose }: Props)
 
         {/* User */}
         <div style={{ padding: "24px", borderTop: "1px solid var(--dim)",
-          display: "flex", alignItems: "center", gap: "12px" }}>
-          <div style={{ width: "36px", height: "36px", borderRadius: "50%", flexShrink: 0,
-            background: "linear-gradient(135deg,var(--gold-dim),var(--gold))",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontFamily: "var(--font-cormorant),serif", fontSize: "16px", color: "var(--black)" }}>
-            {name.charAt(0)}
-          </div>
-          <div>
-            <div style={{ fontFamily: "var(--font-noto),serif", fontSize: "13px", color: "var(--cream)" }}>
-              {name}さん
-            </div>
-            <div style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
-              color: "var(--muted)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
-              Philosophy Active
-            </div>
-          </div>
+          display: "flex", alignItems: "center", gap: "12px", minHeight: "85px" }}>
+          {name ? (
+            <>
+              <div style={{ width: "36px", height: "36px", borderRadius: "50%", flexShrink: 0,
+                background: "linear-gradient(135deg,var(--gold-dim),var(--gold))",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontFamily: "var(--font-cormorant),serif", fontSize: "16px", color: "var(--black)" }}>
+                {name.charAt(0)}
+              </div>
+              <div>
+                <div style={{ fontFamily: "var(--font-noto),serif", fontSize: "13px", color: "var(--cream)" }}>
+                  {name}さん
+                </div>
+                <div style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
+                  color: hasProfile ? "var(--gold-dim)" : "var(--muted)", letterSpacing: "0.1em" }}>
+                  {hasProfile ? "哲学 設定済み" : "哲学 未設定"}
+                </div>
+              </div>
+            </>
+          ) : (
+            <Link href="/onboarding" style={{ fontFamily: "var(--font-space),monospace",
+              fontSize: "10px", letterSpacing: "0.15em", color: "var(--gold)",
+              textTransform: "uppercase", textDecoration: "none" }}>
+              価値観診断を始める →
+            </Link>
+          )}
         </div>
       </aside>
 

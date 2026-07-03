@@ -1,7 +1,9 @@
 "use client";
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer } from "recharts";
 
-const RADAR_DATA = [
+export type RadarDatum = { axis: string; value: number };
+
+const DEFAULT_DATA: RadarDatum[] = [
   { axis: "安定", value: 70 },
   { axis: "論理", value: 80 },
   { axis: "個人", value: 60 },
@@ -11,10 +13,10 @@ const RADAR_DATA = [
   { axis: "自由", value: 70 },
 ];
 
-export default function PhilosophyChart() {
+export default function PhilosophyChart({ data }: { data?: RadarDatum[] }) {
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <RadarChart data={RADAR_DATA}>
+      <RadarChart data={data && data.length >= 3 ? data : DEFAULT_DATA}>
         <PolarGrid stroke="var(--dim)" />
         <PolarAngleAxis
           dataKey="axis"

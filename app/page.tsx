@@ -1,10 +1,14 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Nav from "@/components/layout/Nav";
+import { loadProfile } from "@/lib/yourai";
 
 export default function LandingPage() {
+  const [hasProfile, setHasProfile] = useState(false);
+
   useEffect(() => {
+    setHasProfile(!!loadProfile());
     const reveals = document.querySelectorAll(".reveal");
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); }),
@@ -19,13 +23,13 @@ export default function LandingPage() {
   };
 
   return (
-    <>
+    <div className="landing-root">
       <Nav />
 
       {/* HERO */}
       <section id="hero" style={{
         minHeight: "100vh", display: "flex", flexDirection: "column",
-        justifyContent: "center", padding: "160px 60px 100px",
+        justifyContent: "center", padding: "140px 60px 100px",
         position: "relative", overflow: "hidden",
       }}>
         <div style={{ position:"absolute", top:0, bottom:0, left:"33.33%", width:"1px",
@@ -40,31 +44,31 @@ export default function LandingPage() {
           Philosophy × Artificial Intelligence
         </p>
 
-        <h1 style={{ fontFamily:"var(--font-cormorant),serif", fontSize:"clamp(56px,9vw,130px)",
-          fontWeight:300, lineHeight:1.0, letterSpacing:"-0.01em", color:"var(--cream)",
-          maxWidth:"900px", animation:"fadeUp 1s ease 0.5s both" }}>
+        <h1 className="hero-title" style={{ fontFamily:"var(--font-cormorant),serif",
+          fontWeight:300, lineHeight:1.05, letterSpacing:"-0.01em", color:"var(--cream)",
+          animation:"fadeUp 1s ease 0.5s both" }}>
           AIに<em style={{ fontStyle:"italic", color:"var(--gold)" }}>従う</em>のではなく、<br />
-          <span style={{ display:"block", fontSize:"clamp(36px,6vw,88px)", color:"var(--silver)", marginTop:"12px" }}>
+          <span className="hero-title-sub" style={{ display:"block", color:"var(--silver)", marginTop:"12px" }}>
             AIを<em style={{ fontStyle:"italic", color:"var(--gold)" }}>使いこなす</em>。
           </span>
         </h1>
 
-        <p style={{ marginTop:"56px", maxWidth:"480px", fontSize:"15px", lineHeight:2,
+        <p style={{ marginTop:"56px", maxWidth:"520px", fontSize:"15px", lineHeight:2,
           color:"var(--silver)", animation:"fadeUp 1s ease 0.7s both" }}>
+          転職、恋愛、進路——人生の選択に迷ったとき、後悔したとき。<br />
           あなたの価値観・信念・人生の軸を言語化し、<br />
-          それを基盤としてAIが動く。<br />
-          「AIの判断」ではなく、「あなたの哲学の実行」として。
+          AIと対話しながら「これで良かった」と納得できる答えを見つける。
         </p>
 
         <div style={{ marginTop:"64px", display:"flex", alignItems:"center", gap:"40px",
           animation:"fadeUp 1s ease 0.9s both" }}>
-          <Link href="/onboarding" style={{ display:"inline-block", fontFamily:"var(--font-space),monospace",
+          <Link href={hasProfile ? "/dashboard" : "/onboarding"} style={{ display:"inline-block", fontFamily:"var(--font-space),monospace",
             fontSize:"12px", letterSpacing:"0.15em", textTransform:"uppercase", color:"var(--black)",
             background:"var(--gold)", padding:"18px 48px", textDecoration:"none",
             transition:"transform 0.3s,box-shadow 0.3s" }}
             onMouseEnter={e => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 12px 40px rgba(200,169,110,0.3)"; }}
             onMouseLeave={e => { e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="none"; }}>
-            価値観診断を始める
+            {hasProfile ? "ダッシュボードへ" : "価値観診断を始める"}
           </Link>
           <button onClick={() => scrollTo("problem")} style={{ fontFamily:"var(--font-space),monospace",
             fontSize:"11px", letterSpacing:"0.15em", textTransform:"uppercase", color:"var(--muted)",
@@ -76,10 +80,11 @@ export default function LandingPage() {
           </button>
         </div>
 
-        <span style={{ position:"absolute", bottom:"48px", left:"60px", fontFamily:"var(--font-space),monospace",
+        <span className="scroll-hint" style={{ position:"absolute", bottom:"40px", left:"50%",
+          transform:"translateX(-50%)", fontFamily:"var(--font-space),monospace",
           fontSize:"10px", letterSpacing:"0.25em", color:"var(--muted)", textTransform:"uppercase",
-          writingMode:"vertical-rl", animation:"fadeIn 1s ease 1.5s both" }}>
-          Scroll to explore
+          animation:"fadeIn 1s ease 1.5s both" }}>
+          Scroll ↓
         </span>
         <div style={{ position:"absolute", right:"60px", bottom:"60px", fontFamily:"var(--font-cormorant),serif",
           fontSize:"200px", fontWeight:300, color:"rgba(200,169,110,0.04)", lineHeight:1,
@@ -87,7 +92,7 @@ export default function LandingPage() {
       </section>
 
       {/* PROBLEM */}
-      <section id="problem" style={{ padding:"160px 60px", display:"grid",
+      <section id="problem" style={{ padding:"110px 60px", display:"grid",
         gridTemplateColumns:"1fr 1fr", gap:"120px", alignItems:"center",
         borderTop:"1px solid var(--dim)" }}>
         <div>
@@ -123,7 +128,7 @@ export default function LandingPage() {
       </section>
 
       {/* SOLUTION */}
-      <section id="solution" style={{ padding:"160px 60px", background:"var(--off-black)",
+      <section id="solution" style={{ padding:"110px 60px", background:"var(--off-black)",
         borderTop:"1px solid var(--dim)", textAlign:"center" }}>
         <div style={{ maxWidth:"800px", margin:"0 auto" }}>
           <p className="reveal" style={{ fontFamily:"var(--font-space),monospace", fontSize:"10px",
@@ -163,7 +168,7 @@ export default function LandingPage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" style={{ padding:"160px 60px", borderTop:"1px solid var(--dim)" }}>
+      <section id="how" style={{ padding:"110px 60px", borderTop:"1px solid var(--dim)" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:"100px" }}>
           <div>
             <p className="reveal" style={{ fontFamily:"var(--font-space),monospace", fontSize:"10px",
@@ -204,7 +209,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section id="cta" style={{ padding:"160px 60px", background:"var(--charcoal)",
+      <section id="cta" style={{ padding:"110px 60px", background:"var(--charcoal)",
         borderTop:"1px solid var(--dim)", textAlign:"center", position:"relative", overflow:"hidden" }}>
         <div style={{ position:"absolute", inset:0,
           background:"radial-gradient(ellipse at center,rgba(200,169,110,0.06) 0%,transparent 70%)",
@@ -221,12 +226,12 @@ export default function LandingPage() {
           無料で始められます。クレジットカード不要。
         </p>
         <div className="reveal reveal-delay-3">
-          <Link href="/onboarding" style={{ display:"inline-block", fontFamily:"var(--font-space),monospace",
+          <Link href={hasProfile ? "/dashboard" : "/onboarding"} style={{ display:"inline-block", fontFamily:"var(--font-space),monospace",
             fontSize:"12px", letterSpacing:"0.15em", textTransform:"uppercase", color:"var(--black)",
             background:"var(--gold)", padding:"20px 60px", textDecoration:"none", transition:"transform 0.3s,box-shadow 0.3s" }}
             onMouseEnter={e => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 12px 40px rgba(200,169,110,0.3)"; }}
             onMouseLeave={e => { e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="none"; }}>
-            診断を始める
+            {hasProfile ? "ダッシュボードへ" : "診断を始める"}
           </Link>
         </div>
       </section>
@@ -248,6 +253,19 @@ export default function LandingPage() {
         @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
         @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
         @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+        /* Hero heading — 日本語見出しの不自然な折返しを防ぐ */
+        .hero-title {
+          font-size: clamp(44px, 7.2vw, 108px);
+          word-break: keep-all;
+        }
+        .hero-title-sub {
+          font-size: clamp(30px, 5vw, 76px);
+        }
+        @media (max-width: 768px) {
+          .hero-title { word-break: normal; font-size: clamp(38px, 10.5vw, 56px); }
+          .hero-title-sub { font-size: clamp(26px, 7.5vw, 40px); }
+        }
 
         /* Solution pillars — desktop grid */
         .solution-pillars {
@@ -333,6 +351,6 @@ export default function LandingPage() {
           }
         }
       `}</style>
-    </>
+    </div>
   );
 }

@@ -1,10 +1,17 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { loadProfile } from "@/lib/yourai";
 
 export default function Nav() {
   const pathname = usePathname();
   const isLanding = pathname === "/";
+  const [hasProfile, setHasProfile] = useState(false);
+
+  useEffect(() => {
+    setHasProfile(!!loadProfile());
+  }, []);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -37,10 +44,10 @@ export default function Nav() {
           </ul>
         )}
 
-        <Link href="/onboarding" className="nav-cta-btn"
+        <Link href={hasProfile ? "/dashboard" : "/onboarding"} className="nav-cta-btn"
           onMouseEnter={e => { e.currentTarget.style.background="var(--gold)"; e.currentTarget.style.color="var(--black)"; }}
           onMouseLeave={e => { e.currentTarget.style.background="transparent"; e.currentTarget.style.color="var(--gold)"; }}>
-          診断を始める
+          {hasProfile ? "ダッシュボードへ" : "診断を始める"}
         </Link>
       </nav>
 

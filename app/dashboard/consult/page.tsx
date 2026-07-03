@@ -2,8 +2,9 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send } from "lucide-react";
-
-const CATEGORIES = ["キャリア", "人間関係", "お金", "健康", "その他"];
+import {
+  CATEGORIES, addConsultation, loadProfile, todaysQuestion, type Profile,
+} from "@/lib/yourai";
 
 type Message = {
   id: number;
@@ -11,29 +12,34 @@ type Message = {
   content: string;
   philosophy?: string;
   category?: string;
+  question?: string; // AIメッセージに紐づく相談内容（履歴保存用）
   satisfied?: boolean | null;
 };
 
 const MOCK_RESPONSES: Record<string, { content: string; philosophy: string }> = {
   default: {
     content: "その状況について、もう少し詳しく教えていただけますか？あなたの具体的な状況を把握することで、より精度の高い提案ができます。",
-    philosophy: "あなたは「今の自分に何が必要か」を軸に考える哲学をお持ちです。まずその視点から、現状を整理してみましょう。",
+    philosophy: "まずは「今の自分に何が必要か」という視点から、現状を整理してみましょう。",
   },
   キャリア: {
     content: "キャリアの意思決定は、長期的な方向性と短期的な実利のバランスが重要です。あなたの状況では、3年後の自分を想像したとき、どちらの選択がより「後悔のない」ものになるかを考えることをお勧めします。",
-    philosophy: "あなたは「後悔のない選択を積み重ねること」を大切にしています。この判断においても、10年後の自分が今日の決断を誇れるかどうかが核心的な基準になるはずです。",
+    philosophy: "この判断においても、将来の自分が今日の決断を誇れるかどうかが核心的な基準になるはずです。",
   },
   人間関係: {
     content: "人間関係の問題は、相手を変えようとすることより、自分がどうあるべきかに集中する方が解決に近づきます。相手の行動の背景にある動機を理解しようとすることから始めてみてください。",
-    philosophy: "あなたは論理と感情のバランスを大切にします。感情的な反応を一度置いて、客観的な視点で状況を見ることがあなたの判断スタイルに合っています。",
+    philosophy: "感情的な反応を一度置いて、客観的な視点で状況を見ることがあなたの判断スタイルに合っています。",
   },
   お金: {
     content: "お金の判断は感情に左右されがちですが、あなたの場合は「今の安心」と「将来の自由」のどちらを優先するかを明確にすることが鍵です。具体的な数字で考えると判断がしやすくなります。",
-    philosophy: "あなたは安定と挑戦のバランスを重んじる方です。リスクを数値化し、許容できる範囲内での挑戦を選ぶことが、あなたの哲学と整合しています。",
+    philosophy: "リスクを数値化し、許容できる範囲内での挑戦を選ぶことが、あなたの哲学と整合しています。",
   },
   健康: {
     content: "健康は投資です。今の不調を無視した場合の将来コストと、今すぐ対処するコストを比較してみてください。多くの場合、早期の対処がより大きなリターンをもたらします。",
-    philosophy: "あなたは「将来」への意識が高い方です。健康という資産を守ることは、将来の自分への投資として位置づけることができます。",
+    philosophy: "健康という資産を守ることは、将来の自分への投資として位置づけることができます。",
+  },
+  ライフスタイル: {
+    content: "生活の変化は「意志力」より「環境設計」で決まります。理想の一日を具体的に書き出し、今の生活との差分を1つずつ埋めていくアプローチをお勧めします。",
+    philosophy: "小さな選択の積み重ねが生活をつくります。無理のない一歩から始めることが、あなたの納得につながります。",
   },
 };
 
@@ -42,28 +48,57 @@ export default function ConsultPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(0);
+
+  useEffect(() => {
+    setProfile(loadProfile());
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  const philosophyNote = (canned: string) => {
+    if (!profile?.philosophy) return canned;
+    const firstLine = profile.philosophy.split("\n")[0];
+    return `${firstLine} ${canned}`;
+  };
+
   const send = async () => {
     if (!input.trim() || loading) return;
-    const userMsg: Message = { id: ++idRef.current, role: "user", content: input, category: selectedCategory || undefined };
+    const question = input.trim();
+    const userMsg: Message = { id: ++idRef.current, role: "user", content: question, category: selectedCategory || undefined };
     setMessages(m => [...m, userMsg]);
     setInput("");
     setLoading(true);
     await new Promise(r => setTimeout(r, 1400));
     const resp = MOCK_RESPONSES[selectedCategory || "default"] || MOCK_RESPONSES.default;
-    const aiMsg: Message = { id: ++idRef.current, role: "ai", content: resp.content, philosophy: resp.philosophy, satisfied: null };
+    const aiMsg: Message = {
+      id: ++idRef.current, role: "ai", content: resp.content,
+      philosophy: philosophyNote(resp.philosophy), question, satisfied: null,
+    };
     setMessages(m => [...m, aiMsg]);
     setLoading(false);
   };
 
+  // 納得したかの回答をもって相談1件として履歴に保存する
   const setSatisfied = (id: number, val: boolean) => {
-    setMessages(m => m.map(msg => msg.id === id ? { ...msg, satisfied: val } : msg));
+    const msg = messages.find(m => m.id === id);
+    setMessages(m => m.map(x => x.id === id ? { ...x, satisfied: val } : x));
+    if (msg?.role === "ai" && msg.question) {
+      addConsultation({
+        id: Date.now(),
+        date: new Date().toLocaleDateString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/-/g, "/"),
+        category: selectedCategory || "その他",
+        title: msg.question.length > 24 ? `${msg.question.slice(0, 24)}…` : msg.question,
+        question: msg.question,
+        answer: msg.content,
+        philosophy: msg.philosophy || "",
+        satisfied: val,
+      });
+    }
   };
 
   return (
@@ -87,7 +122,7 @@ export default function ConsultPage() {
             <button key={c} onClick={() => setSelectedCategory(c === selectedCategory ? null : c)}
               style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
                 letterSpacing: "0.1em", textTransform: "uppercase", padding: "5px 12px",
-                cursor: "none", transition: "all 0.2s",
+                cursor: "pointer", transition: "all 0.2s",
                 background: selectedCategory === c ? "rgba(200,169,110,0.15)" : "transparent",
                 color: selectedCategory === c ? "var(--gold)" : "var(--muted)",
                 border: selectedCategory === c ? "1px solid var(--gold-dim)" : "1px solid var(--dim)" }}>
@@ -101,13 +136,24 @@ export default function ConsultPage() {
       <div style={{ flex: 1, overflow: "auto", display: "flex", flexDirection: "column", gap: "28px" }}
         className="consult-messages">
         {messages.length === 0 && (
-          <div style={{ textAlign: "center", marginTop: "60px" }}>
-            <div style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "64px",
-              fontWeight: 300, color: "rgba(200,169,110,0.1)", lineHeight: 1, marginBottom: "20px" }}>∅</div>
-            <p style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "20px",
-              fontWeight: 300, color: "var(--silver)" }}>あなたの哲学で、考えてみましょう。</p>
+          <div style={{ textAlign: "center", marginTop: "60px", maxWidth: "560px",
+            marginLeft: "auto", marginRight: "auto" }}>
+            <p style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "22px",
+              fontWeight: 300, color: "var(--silver)", lineHeight: 1.7 }}>
+              あなたの哲学で、考えてみましょう。
+            </p>
+            <div style={{ margin: "28px 0", padding: "20px 24px",
+              borderLeft: "2px solid var(--gold-dim)", background: "rgba(200,169,110,0.04)",
+              textAlign: "left" }}>
+              <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "9px",
+                letterSpacing: "0.2em", color: "var(--gold)", textTransform: "uppercase", marginBottom: "10px" }}>
+                今日の問い
+              </p>
+              <p style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "16px",
+                fontStyle: "italic", color: "var(--cream)", lineHeight: 1.8 }}>{todaysQuestion()}</p>
+            </div>
             <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "11px",
-              color: "var(--muted)", letterSpacing: "0.1em", marginTop: "10px" }}>
+              color: "var(--muted)", letterSpacing: "0.1em" }}>
               カテゴリを選んで、悩みを入力してください。
             </p>
           </div>
@@ -162,11 +208,11 @@ export default function ConsultPage() {
                     <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                       <span style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
                         letterSpacing: "0.1em", color: "var(--muted)" }}>この判断に納得しましたか？</span>
-                      {["Yes", "No"].map((label) => (
-                        <button key={label} onClick={() => setSatisfied(msg.id, label === "Yes")}
+                      {([["納得した", true], ["再検討する", false]] as const).map(([label, val]) => (
+                        <button key={label} onClick={() => setSatisfied(msg.id, val)}
                           style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
                             letterSpacing: "0.1em", textTransform: "uppercase", padding: "6px 18px",
-                            cursor: "none", background: "transparent", border: "1px solid var(--dim)",
+                            cursor: "pointer", background: "transparent", border: "1px solid var(--dim)",
                             color: "var(--muted)", transition: "all 0.2s" }}
                           onMouseEnter={e => { e.currentTarget.style.borderColor="var(--gold)"; e.currentTarget.style.color="var(--gold)"; }}
                           onMouseLeave={e => { e.currentTarget.style.borderColor="var(--dim)"; e.currentTarget.style.color="var(--muted)"; }}>
@@ -175,10 +221,10 @@ export default function ConsultPage() {
                       ))}
                     </div>
                   )}
-                  {msg.satisfied !== null && (
+                  {typeof msg.satisfied === "boolean" && (
                     <p style={{ fontFamily: "var(--font-space),monospace", fontSize: "10px",
                       letterSpacing: "0.1em", color: msg.satisfied ? "var(--gold)" : "var(--muted)" }}>
-                      {msg.satisfied ? "✓ 納得済み" : "再検討中..."}
+                      {msg.satisfied ? "✓ 納得済み — 記録に保存しました" : "再検討中 — 記録に保存しました"}
                     </p>
                   )}
                 </div>
@@ -205,14 +251,20 @@ export default function ConsultPage() {
       <div className="consult-input-area">
         <div style={{ display: "flex", border: "1px solid var(--dim)", background: "var(--off-black)" }}>
           <textarea value={input} onChange={e => setInput(e.target.value)}
-            onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
+            onKeyDown={e => {
+              // IME変換確定のEnterでは送信しない
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                send();
+              }
+            }}
             placeholder={selectedCategory ? `${selectedCategory}について相談する...` : "相談内容を入力してください..."}
             rows={3} style={{ flex: 1, background: "transparent", border: "none", color: "var(--cream)",
               fontFamily: "var(--font-noto),serif", fontSize: "15px", padding: "14px 18px",
               outline: "none", resize: "none", lineHeight: 1.8 }} />
-          <button onClick={send} disabled={!input.trim() || loading}
+          <button onClick={send} disabled={!input.trim() || loading} aria-label="相談を送信"
             style={{ padding: "0 20px", background: input.trim() && !loading ? "var(--gold)" : "var(--dim)",
-              border: "none", cursor: input.trim() && !loading ? "none" : "not-allowed",
+              border: "none", cursor: input.trim() && !loading ? "pointer" : "not-allowed",
               transition: "background 0.3s", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Send size={16} color={input.trim() && !loading ? "var(--black)" : "var(--muted)"} />
           </button>

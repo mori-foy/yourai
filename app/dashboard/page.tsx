@@ -3,33 +3,25 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { MessageSquare, ChevronRight } from "lucide-react";
+import {
+  CATEGORY_COLORS, SEED_HISTORY, type Consultation, type Profile,
+  greeting, loadConsultations, loadProfile, todaysQuestion,
+} from "@/lib/yourai";
 
-const PHILOSOPHY_SUMMARY = [
-  "安定と挑戦のバランスを重んじ、論理的な判断を好む。",
-  "意思決定の際は「今の自分に何が必要か」を軸に考える。",
-  "後悔のない選択を積み重ねることを何より大切にしている。",
+const FALLBACK_PHILOSOPHY = [
+  "まだマイ哲学が設定されていません。",
+  "価値観診断に答えると、あなた専用の判断軸がここに表示されます。",
 ];
-
-const TODAY_QUESTION = "「10年後の自分が誇れる選択」とはどんなものか？今日の決断に当てはめてみてください。";
-
-const RECENT_CONSULTATIONS = [
-  { id: 1, date: "2026/05/24", category: "キャリア", title: "転職のタイミングについて", satisfied: true },
-  { id: 2, date: "2026/05/22", category: "人間関係", title: "上司との距離感の取り方", satisfied: true },
-  { id: 3, date: "2026/05/20", category: "お金", title: "副業を始めるべきかどうか", satisfied: false },
-];
-
-const CATEGORY_COLORS: Record<string, string> = {
-  キャリア: "#4a7c59", 人間関係: "#5a4a7c", お金: "#7c6a4a", 健康: "#4a6a7c", その他: "#5a5a5a",
-};
 
 export default function DashboardHome() {
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "おはよう" : hour < 18 ? "こんにちは" : "こんばんは";
-  const [name, setName] = useState("田中");
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [recents, setRecents] = useState<Consultation[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("yourai_name");
-    if (saved) setName(saved);
+    setProfile(loadProfile());
+    setRecents([...loadConsultations(), ...SEED_HISTORY].slice(0, 3));
+    setLoaded(true);
   }, []);
 
   const fadeUp = (delay = 0) => ({
@@ -37,6 +29,10 @@ export default function DashboardHome() {
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.5, delay },
   });
+
+  const philosophyLines = profile?.philosophy
+    ? profile.philosophy.split("\n").filter(Boolean)
+    : FALLBACK_PHILOSOPHY;
 
   return (
     <div className="dashboard-page">
@@ -48,7 +44,11 @@ export default function DashboardHome() {
         </p>
         <h1 style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "clamp(32px,4vw,56px)",
           fontWeight: 300, color: "var(--cream)", lineHeight: 1.2 }}>
-          {greeting}、<em style={{ fontStyle: "italic", color: "var(--gold)" }}>{name}</em>さん。
+          {loaded && (
+            profile
+              ? <>{greeting()}、<em style={{ fontStyle: "italic", color: "var(--gold)" }}>{profile.name}</em>さん。</>
+              : <>{greeting()}。</>
+          )}
         </h1>
       </motion.div>
 
@@ -66,10 +66,18 @@ export default function DashboardHome() {
         </div>
         <div style={{ padding: "24px 28px", border: "1px solid var(--dim)",
           background: "var(--off-black)", borderLeft: "2px solid var(--gold)" }}>
-          {PHILOSOPHY_SUMMARY.map((line, i) => (
+          {philosophyLines.map((line, i) => (
             <p key={i} style={{ fontFamily: "var(--font-noto),serif", fontSize: "14px",
-              lineHeight: 2, color: "var(--light)", marginBottom: i < 2 ? "4px" : 0 }}>{line}</p>
+              lineHeight: 2, color: "var(--light)", marginBottom: i < philosophyLines.length - 1 ? "4px" : 0 }}>{line}</p>
           ))}
+          {loaded && !profile && (
+            <Link href="/onboarding" style={{ display: "inline-block", marginTop: "16px",
+              fontFamily: "var(--font-space),monospace", fontSize: "10px", letterSpacing: "0.15em",
+              color: "var(--gold)", textTransform: "uppercase", textDecoration: "none",
+              border: "1px solid var(--gold-dim)", padding: "8px 18px" }}>
+              価値観診断を始める →
+            </Link>
+          )}
         </div>
       </motion.div>
 
@@ -83,7 +91,7 @@ export default function DashboardHome() {
           background: "linear-gradient(135deg,rgba(200,169,110,0.08),rgba(200,169,110,0.02))",
           border: "1px solid var(--gold-dim)" }}>
           <p style={{ fontFamily: "var(--font-cormorant),serif", fontSize: "clamp(18px,3vw,22px)",
-            fontStyle: "italic", color: "var(--cream)", lineHeight: 1.7 }}>{TODAY_QUESTION}</p>
+            fontStyle: "italic", color: "var(--cream)", lineHeight: 1.7 }}>{loaded ? todaysQuestion() : ""}</p>
           <div style={{ marginTop: "20px" }}>
             <Link href="/dashboard/consult" style={{ textDecoration: "none",
               fontFamily: "var(--font-space),monospace", fontSize: "10px",
@@ -108,7 +116,7 @@ export default function DashboardHome() {
           </Link>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "1px", background: "var(--dim)" }}>
-          {RECENT_CONSULTATIONS.map((c) => (
+          {recents.map((c) => (
             <Link key={c.id} href="/dashboard/history" style={{ textDecoration: "none" }}>
               <div style={{ background: "var(--off-black)", padding: "16px 20px",
                 display: "flex", alignItems: "center", gap: "14px", transition: "background 0.2s" }}
@@ -137,7 +145,7 @@ export default function DashboardHome() {
       </motion.div>
 
       <style>{`
-        .dashboard-page { padding: 48px 56px; max-width: 900px; }
+        .dashboard-page { padding: 48px 56px; max-width: 900px; margin: 0 auto; }
         @media (max-width: 768px) {
           .dashboard-page { padding: 24px 20px; }
         }

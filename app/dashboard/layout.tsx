@@ -37,9 +37,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             fontWeight: 300, letterSpacing: "0.25em", color: "var(--cream)" }}>
             YOUR<span style={{ color: "var(--gold)" }}>AI</span>
           </div>
-          <button onClick={() => setSidebarOpen(true)}
+          <button onClick={() => setSidebarOpen(true)} aria-label="メニューを開く"
             style={{ background: "none", border: "1px solid var(--dim)", padding: "8px",
-              cursor: "none", color: "var(--muted)", display: "flex", alignItems: "center" }}>
+              cursor: "pointer", color: "var(--muted)", display: "flex", alignItems: "center" }}>
             <Menu size={18} />
           </button>
         </div>
